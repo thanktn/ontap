@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ôn tập KHTN 6 - Cuối kì I</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#ffffff; --text:#1a1f2b; --sub:#5b6472;
+  --border:#e1e5eb; --accent:#2563eb; --accent-text:#fff;
+  --correct:#16a34a; --correct-bg:#dcfce7; --wrong:#dc2626; --wrong-bg:#fee2e2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13161c; --card:#1c2029; --text:#e8eaed; --sub:#9aa3b2;
+    --border:#2c3140; --accent:#4f8dfd; --accent-text:#0b0f17;
+    --correct:#4ade80; --correct-bg:#14301f; --wrong:#f87171; --wrong-bg:#3a1414;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13161c; --card:#1c2029; --text:#e8eaed; --sub:#9aa3b2;
+  --border:#2c3140; --accent:#4f8dfd; --accent-text:#0b0f17;
+  --correct:#4ade80; --correct-bg:#14301f; --wrong:#f87171; --wrong-bg:#3a1414;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px);}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--border);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;}
+header::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10;}
+h1{font-size:17px;margin:0 0 2px;}
+.sub{color:var(--sub);font-size:13px;}
+.wrap{max-width:720px;margin:0 auto;padding:16px;}
+.toolbar{display:flex;gap:8px;max-width:720px;margin:10px auto 0;padding:0 16px;flex-wrap:wrap;}
+button{font:inherit;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;}
+.btn-primary{background:var(--accent);color:var(--accent-text);font-weight:600;}
+.btn-secondary{background:transparent;border:1px solid var(--border);color:var(--text);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:12px;}
+.qnum{font-size:12px;color:var(--sub);margin-bottom:4px;}
+.qtext{font-weight:600;margin-bottom:10px;line-height:1.45;}
+.opt{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);margin-bottom:6px;cursor:pointer;}
+.opt input{margin-top:3px;}
+.opt.correct{border-color:var(--correct);background:var(--correct-bg);}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);}
+.statement{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--border);}
+.statement:last-child{border-bottom:none;}
+.stext{flex:1;font-size:14px;line-height:1.4;}
+.toggle{display:flex;gap:6px;flex-shrink:0;}
+.toggle button{padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:13px;}
+.toggle button.sel-true{background:var(--accent);color:var(--accent-text);border-color:var(--accent);}
+.toggle button.correct{border-color:var(--correct);background:var(--correct-bg);color:var(--correct);}
+.toggle button.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong);}
+.score{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:5;}
+.score b{font-size:16px;}
+.badge{font-size:11px;color:var(--sub);background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:20px;margin-left:6px;}
+</style>
+</head>
+<body>
+<header>
+<h1>📘 Ôn tập KHTN 6 - Cuối kì I</h1>
+<div class="sub">THCS &amp; THPT Lương Thế Vinh · Trộn ngẫu nhiên Phần I, II, III · Phần III đổi số mỗi lần</div>
+</header>
+<div class="toolbar">
+<button class="btn-primary" onclick="newQuiz()">🔀 Tạo đề mới</button>
+<button class="btn-secondary" onclick="grade()">✅ Nộp bài</button>
+</div>
+<div class="wrap" id="quiz"></div>
+<div class="score" id="scorebar" style="display:none;"><span>Kết quả: <b id="scoretext"></b></span><button class="btn-secondary" onclick="newQuiz()">Làm đề khác</button></div>
+
+<script>
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+const P1 = [
+["Đối tượng nghiên cứu nào sau đây KHÔNG thuộc lĩnh vực Khoa học tự nhiên?",["Nghiên cứu tâm lí lứa tuổi học sinh.","Nghiên cứu lai tạo giống cây trồng.","Nghiên cứu hành tinh sao Hỏa trong hệ Mặt Trời.","Nghiên cứu quá trình tạo thạch nhũ trong hang động."],0],
+["Dãy gồm các vật sống là",["cây nho, cây cầu, đường mía.","con chó, cây bàng, con cá.","cây cối, đồi núi, con chim.","muối ăn, đường thốt nốt, đồi núi."],1],
+["Kí hiệu đơn vị đo độ dài trong hệ thống đo lường hợp pháp là",["m","kg","°C","s"],0],
+["Biển báo cấm có đặc điểm:",["Tròn, viền đỏ, nền trắng","Tam giác, viền đỏ","Vuông, nền xanh","Chữ nhật, nền vàng"],0],
+["Sự bay hơi xảy ra ở:",["Mọi nhiệt độ","100 độ C","0 độ C","Nhiệt độ sôi"],0],
+["Hỗn hợp đồng nhất là:",["Sữa đặc có đường","Nước chanh muối","Nước đường","Nước phù sa"],2],
+["Lượng oxygen trong không khí chiếm khoảng:",["1/5","2/5","3/5","4/5"],0],
+["Chất nào sau đây là hỗn hợp?",["Nước cất","Khí oxygen","Trà sữa","Sắt"],2],
+["Trong các hỗn hợp dưới đây, hỗn hợp nào là hỗn hợp không đồng nhất?",["Hỗn hợp nước muối.","Hỗn hợp nước đường.","Hỗn hợp nước và rượu.","Hỗn hợp dầu ăn và nước."],3],
+["Hỗn hợp nào sau đây là dung dịch chỉ chứa một chất tan?",["Nước mắm.","Sữa.","Nước chanh đường.","Nước đường."],3],
+["Khi cho bột mì vào nước và khuấy đều, ta thu được",["nhũ tương.","huyền phù.","dung dịch.","dung môi."],1],
+["Để tách xăng và nước bị lẫn vào nhau ta làm như sau:",["làm bay hơi nước.","để lắng, sử dụng giấy lọc.","sử dụng phễu chiết.","chưng cất."],2],
+["Đơn vị cấu tạo nên cơ thể sống gọi là gì?",["Mô.","Tế bào.","Biểu bì.","Bào quan."],1],
+["Câu nói 'Đãi cát tìm vàng' - vì sao người thợ tìm được vàng?",["Vàng nặng hơn cát nên khi đãi trong nước vàng sẽ lắng xuống dưới.","Cát nặng hơn vàng sẽ lắng xuống nước, từ đó tìm được vàng.","Vàng nặng hơn cát nên khi đãi vàng sẽ nổi lên trên nước.","Cát nặng hơn vàng nên khi đãi vàng sẽ nổi lên trên nước."],0],
+["Thành tế bào ở thực vật có vai trò gì?",["Tham gia trao đổi chất với môi trường.","Là nơi diễn ra các hoạt động sống của tế bào.","Quy định hình dạng và bảo vệ tế bào.","Tham gia cấu tạo hệ thống nội màng."],2],
+["Nhận định nào đúng khi nói về hình dạng và kích thước tế bào?",["Các loại tế bào đều có chung hình dạng và kích thước.","Các loại tế bào thường có hình dạng khác nhau nhưng kích thước giống nhau.","Các loại tế bào khác nhau thường có hình dạng và kích thước khác nhau.","Các loại tế bào chỉ khác nhau về kích thước, giống nhau về hình dạng."],2],
+["Tế bào được coi là đơn vị cơ bản của sự sống vì",["Tế bào có thể thực hiện đầy đủ các quá trình sống cơ bản.","Tế bào có đầy đủ hết các loại bào quan cần thiết.","Tế bào có nhiều hình dạng khác nhau để thích nghi chức năng.","Tế bào có nhiều kích thước khác nhau để đảm nhiệm vai trò khác nhau."],0],
+["Cơ thể đơn bào là cơ thể:",["Cấu tạo từ 1 tế bào","Cấu tạo từ nhiều tế bào","Không có tế bào","Chỉ có nhân"],0],
+["Tế bào có 3 thành phần cơ bản là:",["Màng tế bào, ti thể, nhân","Màng sinh chất, chất tế bào, ti thể","Màng tế bào, tế bào chất, nhân","Chất tế bào, lục lạp, nhân"],2],
+["Nhũ tương là hỗn hợp của:",["Chất lỏng trong chất lỏng","Chất rắn trong chất lỏng","Khí trong lỏng","Rắn trong khí"],0],
+["Quá trình chuyển từ lỏng sang hơi gọi là:",["Sự bay hơi","Sự đông đặc","Sự ngưng tụ","Sự nóng chảy"],0],
+["Cơ thể lớn lên được là nhờ đâu?",["Sự sinh trưởng của tế bào.","Sự lớn lên của tế bào.","Sự lớn lên và phân chia của tế bào.","Sự sinh trưởng và lớn lên của tế bào."],2],
+["Cơ thể nào sau đây là cơ thể đơn bào?",["Vi khuẩn","Cây nấm","Con thỏ","Rau củ."],0],
+["Đâu KHÔNG phải là lương thực?",["Lúa mì","Gạo","Ngô","Thịt bò"],3],
+["Dung dịch là hỗn hợp đồng nhất của:",["Chất tan và dung môi","Nước và cát","Dầu và nước","Bùn và nước"],0],
+["Chim đại bàng thuộc Giới",["thực vật.","động vật.","nấm.","nguyên sinh."],1],
+["Phổi là cấp độ tổ chức nào của cơ thể đa bào?",["Cơ quan.","Hệ cơ quan.","Tế bào.","Mô."],0],
+["1 tế bào mẹ phân chia tạo ra mấy tế bào con sau 2 lần?",["1","2","3","4"],3],
+["Một chiếc thước kẻ ghi 20 cm, khoảng cách hai vạch chia liên tiếp 1 mm. GHĐ và ĐCNN của thước là",["GHĐ 20 cm và ĐCNN 1 cm.","GHĐ 1 mm và ĐCNN 20 cm.","GHĐ 20 cm và ĐCNN 1 mm.","GHĐ 10 cm và ĐCNN 1 mm."],2],
+["Gạo cung cấp chủ yếu chất dinh dưỡng nào?",["Protein","Lipid","Carbohydrate","Vitamin"],2],
+["Tập hợp các mô cùng thực hiện một hoạt động sống nhất định tạo thành:",["Cơ quan.","Mô.","Tế bào.","Hệ cơ quan."],0],
+["Sinh vật đa bào là sinh vật được cấu tạo từ",["một tế bào.","hai nửa tế bào.","không tế bào.","nhiều tế bào."],3],
+["Hỗn hợp X gồm mạt sắt, muối ăn và cát. Trình tự nào thu được riêng từng chất?",["Cô cạn hỗn hợp → lọc → dùng nam châm hút mạt sắt.","Lọc hỗn hợp khô → dùng nam châm → chưng cất.","Dùng nam châm hút mạt sắt → hòa tan phần còn lại vào nước, lọc lấy cát → cô cạn nước lọc thu muối.","Hòa tan toàn bộ hỗn hợp vào nước rồi cô cạn, sau đó dùng nam châm."],2],
+["Tách muối khỏi nước biển bằng phương pháp:",["Lọc","Cô cạn","Chiết","Chưng cất"],1],
+["Tế bào thực vật khác tế bào động vật chủ yếu ở bào quan nào?",["Ti thể","Lục lạp","Tế bào chất","Màng tế bào"],1],
+["Cây cam thuộc Giới",["thực vật.","động vật.","nấm.","nguyên sinh."],0],
+["Khí nitrogen chiếm tỉ lệ bao nhiêu trong không khí?",["21%","78%","1%","0,03%"],1],
+["Nhận xét nào dưới đây đúng?",["Cơ thể là cấp tổ chức cao có khả năng thực hiện đầy đủ quá trình sống cơ bản.","Cơ thể đơn bào cấu tạo từ nhiều loại tế bào khác nhau.","Cơ thể đa bào gồm các tế bào giống nhau về kích thước.","Mọi cơ thể đều tạo nên các loại mô."],0],
+["Dung dịch là hỗn hợp đồng nhất của những thành phần nào?",["Chất tan và dung môi","Nước và cát","Dầu và nước","Bùn và nước"],0],
+["Dụng cụ nào đo thể tích chất lỏng?",["Bình chia độ","Cân đồng hồ","Nhiệt kế","Thước dây"],0]
+];
+
+const P2 = [
+{t:"An toàn trong phòng thực hành:",s:[
+ "Sau khi sử dụng, các dụng cụ thủy tinh cần được rửa sạch và để đúng nơi quy định.",
+ "Tóc dài cần được buộc gọn khi làm thí nghiệm.",
+ "Khi làm thí nghiệm, học sinh cần đeo kính bảo hộ.",
+ "Trong phòng thực hành, học sinh có thể ăn và uống nước."],c:[true,true,true,false]},
+{t:"Về phương pháp tách chất:",s:[
+ "Tất cả các hỗn hợp đều có thể tách bằng một phương pháp duy nhất.",
+ "Muốn tách muối và đường ra khỏi hỗn hợp, ta có thể dùng phương pháp lọc.",
+ "Phương pháp lọc chỉ dùng để tách chất rắn không tan ra khỏi chất lỏng.",
+ "Để tách dầu ăn ra khỏi nước, ta dùng phương pháp chiết."],c:[false,false,true,true]},
+{t:"Về mục đích phân loại thế giới sống:",s:[
+ "Để đặt tên cho các loài sinh vật.",
+ "Để sắp xếp sinh vật vào các nhóm có quan hệ họ hàng nhất định.",
+ "Các cấp độ từ thấp đến cao trong phân loại sinh vật là: Loài → Chi → Họ → Bộ → Lớp → Ngành → Giới.",
+ "Cấp độ càng cao thì số lượng loài càng ít."],c:[true,true,true,false]},
+{t:"Về sự chuyển thể:",s:[
+ "Sự ngưng tụ là từ lỏng sang khí.",
+ "Sự bay hơi xảy ra ở mọi nhiệt độ.",
+ "Nóng chảy là từ thể rắn sang lỏng.",
+ "Khi đun nước, bọt khí nổi lên và vỡ ra gọi là sự sôi."],c:[false,true,true,true]}
+];
+
+function mkMC(q,c,wrongs,unit){
+  unit=unit||"";
+  let vals=[c,...wrongs];
+  let opts=shuffle(vals.map((v,i)=>({t:v+unit,c:i===0})));
+  return {q, o:opts.map(x=>x.t), a:opts.findIndex(x=>x.c)};
+}
+const P3GEN = [
+()=>{let n=rand(2,5),c=2**n;return mkMC(`1 tế bào phân chia ${n} lần liên tiếp tạo ra bao nhiêu tế bào?`,c,[n*2,2**(n-1),2**(n+1)]," TB");},
+()=>{let h=rand(1,4),ms=[0,10,15,20,30,45,50],m=ms[rand(0,ms.length-1)],c=h*60+m;return mkMC(`Đổi ${h} giờ ${m} phút = ... phút?`,c,[h*60,h*100+m,(h+1)*60+m]," phút");},
+()=>{return mkMC("Khi một tế bào lớn lên và phân chia, có bao nhiêu tế bào mới hình thành?",2,[1,3,4]," TB");},
+()=>{let n=rand(3,6),c=2**n;return mkMC(`Từ 1 tế bào ban đầu, sau ${n} lần phân chia liên tiếp sẽ tạo ra số tế bào con là bao nhiêu?`,c,[n*2,2**(n-1),2**(n+1)]," TB");},
+()=>{let m=rand(2,6),n=rand(2,4),c=m*2**n;return mkMC(`Một nhóm gồm ${m} tế bào phân chia ${n} lần liên tiếp tạo ra bao nhiêu tế bào con?`,c,[2**n,m*n*2,m+2**n]," TB");},
+()=>{let a=rand(2,5),n1=rand(2,4),b=rand(2,5),n2=rand(2,4),c=a*2**n1+b*2**n2;return mkMC(`Có ${a} tế bào loại 1 phân chia ${n1} lần, ${b} tế bào loại 2 phân chia ${n2} lần. Tổng số tế bào con sinh ra là bao nhiêu?`,c,[a*2**n1*b*2**n2,a*n1+b*n2,a*2**n2+b*2**n1]," TB");},
+()=>mkMC("Oxygen hóa rắn ở khoảng bao nhiêu °C?",-219,[-183,-196,0],"°C"),
+()=>mkMC("Trong điều kiện thường, nitrogen chiếm bao nhiêu % thể tích không khí?",78,[21,1,0.03],"%"),
+()=>{let l=rand(8,15),w=rand(5,9),h=rand(3,5),vol=l*w*h,c=+(vol/5).toFixed(1);return mkMC(`Phòng học dài ${l} m, rộng ${w} m, cao ${h} m. Oxygen chiếm 1/5 thể tích không khí. Thể tích oxygen trong phòng là bao nhiêu m³?`,c,[vol,+(vol/4).toFixed(1),+(vol*2/5).toFixed(1)]," m³");},
+()=>{let vs=[0.3,0.4,0.5,0.6,0.7],v=vs[rand(0,vs.length-1)],c=+(v*24).toFixed(1);return mkMC(`Mỗi giờ một người lớn hít vào trung bình ${v} m³ không khí. Trong một ngày đêm, người đó cần trung bình thể tích không khí là bao nhiêu m³?`,c,[+(v*12).toFixed(1),+(v*20).toFixed(1),+(v+24).toFixed(1)]," m³");}
+];
+
+let blocks=[];
+function shuffleMC(item){
+  let [q,o,a]=item;
+  let opts=shuffle(o.map((t,i)=>({t,c:i===a})));
+  return {type:'mc', q, o:opts.map(x=>x.t), a:opts.findIndex(x=>x.c)};
+}
+function buildBlocks(){
+  let arr=[];
+  P1.forEach(it=>arr.push(shuffleMC(it)));
+  P2.forEach(g=>arr.push({type:'grp', t:g.t, s:g.s, c:g.c}));
+  P3GEN.forEach(fn=>{let r=fn();arr.push({type:'mc', q:r.q, o:r.o, a:r.a});});
+  return shuffle(arr);
+}
+function newQuiz(){
+  blocks=buildBlocks();
+  render();
+  document.getElementById('scorebar').style.display='none';
+}
+function render(){
+  let html='';
+  blocks.forEach((b,idx)=>{
+    if(b.type==='mc'){
+      html+=`<div class="card" data-idx="${idx}"><div class="qnum">Câu ${idx+1}</div><div class="qtext">${b.q}</div>`;
+      b.o.forEach((opt,oi)=>{
+        html+=`<label class="opt" id="opt-${idx}-${oi}"><input type="radio" name="q${idx}" value="${oi}">${String.fromCharCode(65+oi)}. ${opt}</label>`;
+      });
+      html+='</div>';
+    } else {
+      html+=`<div class="card" data-idx="${idx}"><div class="qnum">Câu ${idx+1} - Đúng/Sai</div><div class="qtext">${b.t}</div>`;
+      b.s.forEach((st,si)=>{
+        html+=`<div class="statement"><div class="stext">${String.fromCharCode(97+si)}) ${st}</div>
+        <div class="toggle" id="tg-${idx}-${si}">
+          <button type="button" onclick="setTF(${idx},${si},true)" id="tgT-${idx}-${si}">Đúng</button>
+          <button type="button" onclick="setTF(${idx},${si},false)" id="tgF-${idx}-${si}">Sai</button>
+        </div></div>`;
+      });
+      html+='</div>';
+    }
+  });
+  document.getElementById('quiz').innerHTML=html;
+}
+let tfAnswers={};
+function setTF(idx,si,val){
+  tfAnswers[idx+'-'+si]=val;
+  document.getElementById(`tgT-${idx}-${si}`).classList.toggle('sel-true',val===true);
+  document.getElementById(`tgF-${idx}-${si}`).classList.toggle('sel-true',val===false);
+}
+function grade(){
+  let total=0, correct=0;
+  blocks.forEach((b,idx)=>{
+    if(b.type==='mc'){
+      total+=1;
+      let sel=document.querySelector(`input[name="q${idx}"]:checked`);
+      let selVal=sel?parseInt(sel.value):-1;
+      b.o.forEach((opt,oi)=>{
+        let el=document.getElementById(`opt-${idx}-${oi}`);
+        el.classList.remove('correct','wrong');
+        if(oi===b.a) el.classList.add('correct');
+        else if(oi===selVal) el.classList.add('wrong');
+      });
+      if(selVal===b.a) correct+=1;
+    } else {
+      b.c.forEach((cv,si)=>{
+        total+=1;
+        let userVal=tfAnswers[idx+'-'+si];
+        let bt=document.getElementById(`tgT-${idx}-${si}`), bf=document.getElementById(`tgF-${idx}-${si}`);
+        bt.classList.remove('correct','wrong'); bf.classList.remove('correct','wrong');
+        if(cv) bt.classList.add('correct'); else bf.classList.add('correct');
+        if(userVal!==undefined && userVal!==cv){ (userVal?bt:bf).classList.add('wrong'); }
+        if(userVal===cv) correct+=1;
+      });
+    }
+  });
+  document.getElementById('scorebar').style.display='flex';
+  document.getElementById('scoretext').textContent=`${correct}/${total} điểm`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+newQuiz();
+</script>
+</body>
+</html>
